@@ -31,3 +31,25 @@ fn express_while_let() {
     assert_eq!(data.len(), 5);
     
 }
+
+#[test]
+fn express_shift_test() {
+    let n: u32 = 1;
+    for p in (1..=8){
+        println!("{}({})", n << p, p );
+    }
+}
+
+#[test]
+fn express_player() {
+    struct Player {
+        age: u8,
+        name: String,
+    }
+    let jose = Player{age: 21, name: "Jose".to_string()};
+    let p_jose = &jose;
+    assert_eq!(jose.age, p_jose.age);
+    assert_eq!(jose.name, "Jose");
+    assert_eq!(p_jose.name, "Jose");
+    assert_eq!(&"Jose".to_string(), "Jose");
+}
