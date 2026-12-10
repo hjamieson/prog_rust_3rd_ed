@@ -1,0 +1,3 @@
+[workspace]
+resolver = "3"
+members = ["actix-gcd","chapter3","chapter6","chapter7"]
