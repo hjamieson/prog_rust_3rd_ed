@@ -328,6 +328,13 @@ name = "chapter7"
 version = "0.1.0"
 
 [[package]]
+name = "chapter8"
+version = "0.1.0"
+dependencies = [
+ "rand",
+]
+
+[[package]]
 name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
