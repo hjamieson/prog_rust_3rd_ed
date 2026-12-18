@@ -16,7 +16,7 @@ mod tests {
 
     #[test]
     fn library_use_book() {
-        let book = Book::new("Lord of the Rings",&["Tolkein"], 1092);
+        let book = Book::new("Lord of the Rings", &["Tolkein"], 1092);
         assert_eq!(book.pages, 1092);
     }
 
@@ -30,6 +30,8 @@ mod tests {
     }
 }
 
+mod gque;
 mod library;
 mod queue;
-
+mod parser;
+mod implicits;
