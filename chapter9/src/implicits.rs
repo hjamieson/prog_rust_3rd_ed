@@ -55,7 +55,9 @@ impl<'n> Named<'n> {
 }
 
 impl<'b> Wrapper<'b> {
-    fn e(&self) -> &'b [i32] { self.items}
+    fn e(&self) -> &'b [i32] {
+        self.items
+    }
 }
 
 #[test]
@@ -73,11 +75,69 @@ fn test_3() {
 
 #[test]
 fn test_4() {
-    let data = [1,2,3];
+    let data = [1, 2, 3];
     let e_result;
     {
-        let wrapper = Wrapper{items: &data[..]};
+        let wrapper = Wrapper { items: &data[..] };
         e_result = wrapper.e();
     }
     assert_eq!(e_result[0], data[0]);
+}
+
+struct Envelope<'a> {
+    item: &'a str,
+}
+
+impl<'a> Envelope<'a> {
+    fn a(&self) -> &'a str {
+        self.item
+    }
+}
+
+#[test]
+fn envelope_test() {
+    let item = String::from("hello");
+    let e1 = Envelope { item: &item };
+    assert_eq!(e1.a(), item.as_str());
+
+    let aofe;
+    {
+        let e2 = Envelope { item: &item };
+        aofe = e2.a();
+    }
+    assert_eq!(aofe, item.as_str());
+}
+
+struct Many<'a, 'b> {
+    a: &'a str,
+    b: &'b i32,
+}
+
+impl Many<'_, '_> {
+    fn fa(&self) -> &str {
+        self.a
+    }
+    fn fb(&self) -> &i32 {
+        self.b
+    }
+    fn fc(&self, cond: bool) -> &str {
+        if cond { self.a } else { "nope" }
+    }
+}
+
+#[test]
+fn many_test() {
+    let fa;
+    let fb;
+    let fc;
+    {
+        let m1 = Many { a: "hello", b: &42 };
+        fa = m1.fa();
+        fb = m1.fb();
+        fc = m1.fc(false);
+        assert_eq!(fa, "hello");
+        assert_eq!(fb, &42);
+        assert_eq!(fc, "nope");
+    }
+    // assert_eq!(fa, "hello");
 }

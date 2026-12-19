@@ -31,7 +31,8 @@ mod tests {
 }
 
 mod gque;
-mod library;
-mod queue;
-mod parser;
 mod implicits;
+mod library;
+mod parser;
+mod queue;
+mod int_mut;
