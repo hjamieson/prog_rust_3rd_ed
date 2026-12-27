@@ -313,6 +313,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "chapter10"
+version = "0.1.0"
+
+[[package]]
 name = "chapter3"
 version = "0.1.0"
 
