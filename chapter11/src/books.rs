@@ -1,0 +1,110 @@
+#![allow(unused)]
+
+pub trait Pageable {
+    fn pages(&self) -> u32;
+    fn authors(&self) -> Vec<String>;
+}
+
+#[derive(Debug)]
+pub struct Book {
+    title: String,
+    pages: u32,
+    authors: Vec<String>,
+}
+
+#[derive(Debug)]
+pub struct Magazine {
+    title: String,
+    articles: Vec<Article>,
+}
+
+#[derive(Debug)]
+pub struct Article {
+    title: String,
+    author: String,
+    pg_cnt: u32,
+}
+
+impl Pageable for Article {
+    fn pages(&self) -> u32 {
+        self.pg_cnt
+    }
+
+    fn authors(&self) -> Vec<String> {
+        vec![self.author.to_string()]
+    }
+}
+
+impl Pageable for Magazine {
+    fn pages(&self) -> u32 {
+        self.articles.iter()
+            .map(|a| a.pg_cnt)
+            .sum()
+    }
+
+    fn authors(&self) -> Vec<String> {
+        self.articles.iter()
+            .map(|a|a.author.to_string())
+            .collect()
+    }
+}
+
+fn show_pages<P: Pageable>(p: &P) -> u32 {
+    p.pages()
+}
+
+fn authors<T: Pageable> (p: &T) -> Vec<String> {
+    p.authors()
+}
+
+#[test]
+fn books_new_mag() {
+    let mag = Magazine {
+        title: String::from("Nature"),
+        articles: vec![
+            Article {
+                title: "The Larch".to_string(),
+                author: "Joe Blow".to_string(),
+                pg_cnt: 2,
+            },
+            Article {
+                title: "Free Pigs".to_string(),
+                author: "Miss Piggy".to_string(),
+                pg_cnt: 4,
+            },
+        ],
+    };
+
+    assert_eq!(mag.pages(), 6);
+    assert_eq!(show_pages(&mag), 6);
+}
+
+#[test]
+fn authors_test() {
+
+    let mag = Magazine {
+        title: String::from("Nature"),
+        articles: vec![
+            Article {
+                title: "The Larch".to_string(),
+                author: "Joe Blow".to_string(),
+                pg_cnt: 2,
+            },
+            Article {
+                title: "Free Pigs".to_string(),
+                author: "Miss Piggy".to_string(),
+                pg_cnt: 4,
+            },
+        ],
+    };
+
+    let wsj = Article {
+        title: String::from("Insurance Sucks"),
+        author: "Bubba".to_string(),
+        pg_cnt: 3,
+    };
+
+    assert_eq!(authors(&wsj), vec!["Bubba"]);
+    assert_eq!(authors(&mag), vec!["Joe Blow","Miss Piggy"]);
+
+}
