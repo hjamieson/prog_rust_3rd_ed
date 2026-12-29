@@ -1,15 +1,27 @@
 #![allow(unused)]
 
+use serde::{Deserialize, Serialize};
+
 pub trait Pageable {
     fn pages(&self) -> u32;
     fn authors(&self) -> Vec<String>;
 }
 
-#[derive(Debug)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct Book {
     title: String,
     pages: u32,
     authors: Vec<String>,
+}
+
+impl Pageable for Book {
+    fn pages(&self) -> u32 {
+        self.pages
+    }
+
+    fn authors(&self) -> Vec<String> {
+        self.authors.clone()
+    }
 }
 
 #[derive(Debug)]
@@ -37,15 +49,11 @@ impl Pageable for Article {
 
 impl Pageable for Magazine {
     fn pages(&self) -> u32 {
-        self.articles.iter()
-            .map(|a| a.pg_cnt)
-            .sum()
+        self.articles.iter().map(|a| a.pg_cnt).sum()
     }
 
     fn authors(&self) -> Vec<String> {
-        self.articles.iter()
-            .map(|a|a.author.to_string())
-            .collect()
+        self.articles.iter().map(|a| a.author.to_string()).collect()
     }
 }
 
@@ -53,7 +61,7 @@ fn show_pages<P: Pageable>(p: &P) -> u32 {
     p.pages()
 }
 
-fn authors<T: Pageable> (p: &T) -> Vec<String> {
+fn authors<T: Pageable>(p: &T) -> Vec<String> {
     p.authors()
 }
 
@@ -81,7 +89,6 @@ fn books_new_mag() {
 
 #[test]
 fn authors_test() {
-
     let mag = Magazine {
         title: String::from("Nature"),
         articles: vec![
@@ -105,6 +112,31 @@ fn authors_test() {
     };
 
     assert_eq!(authors(&wsj), vec!["Bubba"]);
-    assert_eq!(authors(&mag), vec!["Joe Blow","Miss Piggy"]);
+    assert_eq!(authors(&mag), vec!["Joe Blow", "Miss Piggy"]);
+}
 
+#[test]
+fn book_to_json() {
+    let book = Book {
+        title: "The Wall".to_string(),
+        authors: vec!["Billy".to_string()],
+        pages: 14,
+    };
+    assert_eq!(show_pages(&book), 14);
+
+    let json = serde_json::to_string(&book);
+    assert!(json.is_ok());
+    println!("JSON: {}", json.unwrap());
+}
+#[test]
+fn book_from_json() {
+    let json = r#"{
+        "title": "Bluey",
+        "authors":["Rusty"],
+        "pages": 2}"#;
+
+    let book_result = serde_json::from_str::<Book>(json);
+    assert!(book_result.is_ok());
+    let book = book_result.unwrap();
+    assert_eq!(book.authors[0], "Rusty");
 }
