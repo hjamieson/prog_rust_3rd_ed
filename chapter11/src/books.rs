@@ -140,3 +140,36 @@ fn book_from_json() {
     let book = book_result.unwrap();
     assert_eq!(book.authors[0], "Rusty");
 }
+
+#[derive(Debug, Serialize, Deserialize)]
+struct Secret {
+    bits: Vec<u8>,
+}
+
+impl Secret {
+    fn show(&self) {
+        let s = self
+            .bits
+            .iter()
+            .map(|b| format!("{:08b}", b))
+            .collect::<Vec<String>>()
+            .join(",");
+        println!("{}", s);
+    }
+}
+
+#[test]
+fn secrets_test() {
+    let pattern: [u8; 4] = [0x01, 0x02, 0x03, 0xff];
+    let secret = Secret {
+        bits: pattern.to_vec(),
+    };
+    let to_json = serde_json::to_string(&secret);
+    assert!(to_json.is_ok());
+    println!("secret: {}", to_json.unwrap());
+
+    secret.show();
+
+    let p = &secret;
+    p.show();
+}

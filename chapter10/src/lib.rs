@@ -13,5 +13,6 @@ mod tests {
     }
 }
 
+mod borrowed;
 mod consume;
 mod enum1;
