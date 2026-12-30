@@ -1,175 +1,180 @@
 #![allow(unused)]
 
-use serde::{Deserialize, Serialize};
+#[cfg(test)]
 
-pub trait Pageable {
-    fn pages(&self) -> u32;
-    fn authors(&self) -> Vec<String>;
-}
+mod tests {
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Book {
-    title: String,
-    pages: u32,
-    authors: Vec<String>,
-}
+    use serde::{Deserialize, Serialize};
 
-impl Pageable for Book {
-    fn pages(&self) -> u32 {
-        self.pages
+    pub trait Pageable {
+        fn pages(&self) -> u32;
+        fn authors(&self) -> Vec<String>;
     }
 
-    fn authors(&self) -> Vec<String> {
-        self.authors.clone()
-    }
-}
-
-#[derive(Debug)]
-pub struct Magazine {
-    title: String,
-    articles: Vec<Article>,
-}
-
-#[derive(Debug)]
-pub struct Article {
-    title: String,
-    author: String,
-    pg_cnt: u32,
-}
-
-impl Pageable for Article {
-    fn pages(&self) -> u32 {
-        self.pg_cnt
+    #[derive(Debug, Serialize, Deserialize)]
+    pub struct Book {
+        title: String,
+        pages: u32,
+        authors: Vec<String>,
     }
 
-    fn authors(&self) -> Vec<String> {
-        vec![self.author.to_string()]
+    impl Pageable for Book {
+        fn pages(&self) -> u32 {
+            self.pages
+        }
+
+        fn authors(&self) -> Vec<String> {
+            self.authors.clone()
+        }
     }
-}
 
-impl Pageable for Magazine {
-    fn pages(&self) -> u32 {
-        self.articles.iter().map(|a| a.pg_cnt).sum()
+    #[derive(Debug)]
+    pub struct Magazine {
+        title: String,
+        articles: Vec<Article>,
     }
 
-    fn authors(&self) -> Vec<String> {
-        self.articles.iter().map(|a| a.author.to_string()).collect()
+    #[derive(Debug)]
+    pub struct Article {
+        title: String,
+        author: String,
+        pg_cnt: u32,
     }
-}
 
-fn show_pages<P: Pageable>(p: &P) -> u32 {
-    p.pages()
-}
+    impl Pageable for Article {
+        fn pages(&self) -> u32 {
+            self.pg_cnt
+        }
 
-fn authors<T: Pageable>(p: &T) -> Vec<String> {
-    p.authors()
-}
+        fn authors(&self) -> Vec<String> {
+            vec![self.author.to_string()]
+        }
+    }
 
-#[test]
-fn books_new_mag() {
-    let mag = Magazine {
-        title: String::from("Nature"),
-        articles: vec![
-            Article {
-                title: "The Larch".to_string(),
-                author: "Joe Blow".to_string(),
-                pg_cnt: 2,
-            },
-            Article {
-                title: "Free Pigs".to_string(),
-                author: "Miss Piggy".to_string(),
-                pg_cnt: 4,
-            },
-        ],
-    };
+    impl Pageable for Magazine {
+        fn pages(&self) -> u32 {
+            self.articles.iter().map(|a| a.pg_cnt).sum()
+        }
 
-    assert_eq!(mag.pages(), 6);
-    assert_eq!(show_pages(&mag), 6);
-}
+        fn authors(&self) -> Vec<String> {
+            self.articles.iter().map(|a| a.author.to_string()).collect()
+        }
+    }
 
-#[test]
-fn authors_test() {
-    let mag = Magazine {
-        title: String::from("Nature"),
-        articles: vec![
-            Article {
-                title: "The Larch".to_string(),
-                author: "Joe Blow".to_string(),
-                pg_cnt: 2,
-            },
-            Article {
-                title: "Free Pigs".to_string(),
-                author: "Miss Piggy".to_string(),
-                pg_cnt: 4,
-            },
-        ],
-    };
+    fn show_pages<P: Pageable>(p: &P) -> u32 {
+        p.pages()
+    }
 
-    let wsj = Article {
-        title: String::from("Insurance Sucks"),
-        author: "Bubba".to_string(),
-        pg_cnt: 3,
-    };
+    fn authors<T: Pageable>(p: &T) -> Vec<String> {
+        p.authors()
+    }
 
-    assert_eq!(authors(&wsj), vec!["Bubba"]);
-    assert_eq!(authors(&mag), vec!["Joe Blow", "Miss Piggy"]);
-}
+    #[test]
+    fn books_new_mag() {
+        let mag = Magazine {
+            title: String::from("Nature"),
+            articles: vec![
+                Article {
+                    title: "The Larch".to_string(),
+                    author: "Joe Blow".to_string(),
+                    pg_cnt: 2,
+                },
+                Article {
+                    title: "Free Pigs".to_string(),
+                    author: "Miss Piggy".to_string(),
+                    pg_cnt: 4,
+                },
+            ],
+        };
 
-#[test]
-fn book_to_json() {
-    let book = Book {
-        title: "The Wall".to_string(),
-        authors: vec!["Billy".to_string()],
-        pages: 14,
-    };
-    assert_eq!(show_pages(&book), 14);
+        assert_eq!(mag.pages(), 6);
+        assert_eq!(show_pages(&mag), 6);
+    }
 
-    let json = serde_json::to_string(&book);
-    assert!(json.is_ok());
-    println!("JSON: {}", json.unwrap());
-}
-#[test]
-fn book_from_json() {
-    let json = r#"{
+    #[test]
+    fn authors_test() {
+        let mag = Magazine {
+            title: String::from("Nature"),
+            articles: vec![
+                Article {
+                    title: "The Larch".to_string(),
+                    author: "Joe Blow".to_string(),
+                    pg_cnt: 2,
+                },
+                Article {
+                    title: "Free Pigs".to_string(),
+                    author: "Miss Piggy".to_string(),
+                    pg_cnt: 4,
+                },
+            ],
+        };
+
+        let wsj = Article {
+            title: String::from("Insurance Sucks"),
+            author: "Bubba".to_string(),
+            pg_cnt: 3,
+        };
+
+        assert_eq!(authors(&wsj), vec!["Bubba"]);
+        assert_eq!(authors(&mag), vec!["Joe Blow", "Miss Piggy"]);
+    }
+
+    #[test]
+    fn book_to_json() {
+        let book = Book {
+            title: "The Wall".to_string(),
+            authors: vec!["Billy".to_string()],
+            pages: 14,
+        };
+        assert_eq!(show_pages(&book), 14);
+
+        let json = serde_json::to_string(&book);
+        assert!(json.is_ok());
+        println!("JSON: {}", json.unwrap());
+    }
+    #[test]
+    fn book_from_json() {
+        let json = r#"{
         "title": "Bluey",
         "authors":["Rusty"],
         "pages": 2}"#;
 
-    let book_result = serde_json::from_str::<Book>(json);
-    assert!(book_result.is_ok());
-    let book = book_result.unwrap();
-    assert_eq!(book.authors[0], "Rusty");
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct Secret {
-    bits: Vec<u8>,
-}
-
-impl Secret {
-    fn show(&self) {
-        let s = self
-            .bits
-            .iter()
-            .map(|b| format!("{:08b}", b))
-            .collect::<Vec<String>>()
-            .join(",");
-        println!("{}", s);
+        let book_result = serde_json::from_str::<Book>(json);
+        assert!(book_result.is_ok());
+        let book = book_result.unwrap();
+        assert_eq!(book.authors[0], "Rusty");
     }
-}
 
-#[test]
-fn secrets_test() {
-    let pattern: [u8; 4] = [0x01, 0x02, 0x03, 0xff];
-    let secret = Secret {
-        bits: pattern.to_vec(),
-    };
-    let to_json = serde_json::to_string(&secret);
-    assert!(to_json.is_ok());
-    println!("secret: {}", to_json.unwrap());
+    #[derive(Debug, Serialize, Deserialize)]
+    struct Secret {
+        bits: Vec<u8>,
+    }
 
-    secret.show();
+    impl Secret {
+        fn show(&self) {
+            let s = self
+                .bits
+                .iter()
+                .map(|b| format!("{:08b}", b))
+                .collect::<Vec<String>>()
+                .join(",");
+            println!("{}", s);
+        }
+    }
 
-    let p = &secret;
-    p.show();
+    #[test]
+    fn secrets_test() {
+        let pattern: [u8; 4] = [0x01, 0x02, 0x03, 0xff];
+        let secret = Secret {
+            bits: pattern.to_vec(),
+        };
+        let to_json = serde_json::to_string(&secret);
+        assert!(to_json.is_ok());
+        println!("secret: {}", to_json.unwrap());
+
+        secret.show();
+
+        let p = &secret;
+        p.show();
+    }
 }
