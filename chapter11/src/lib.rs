@@ -14,3 +14,4 @@ mod tests {
 }
 
 mod books;
+mod dump;
